@@ -98,7 +98,7 @@ header{padding-top:10vh;gap:20px}
 .ring{box-shadow:0 0 12px rgba(69,255,192,.35),inset 0 0 12px rgba(69,255,192,.2)}
 @media (max-width:480px){.cta{letter-spacing:.1em}.grid{gap:6px}}
 
-#sky{width:100%;height:clamp(220px,32vw,420px);display:block;touch-action:pan-y}
+#sky{width:100%;height:clamp(240px,34vw,440px);display:block;touch-action:pan-y}
 .opt{margin:0;font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.2em;color:var(--dim);text-transform:uppercase}
 
 </style>
@@ -108,7 +108,7 @@ header{padding-top:10vh;gap:20px}
   <header>
     <h1 class="sr">The Gabu Edit</h1>
     <canvas id="sky" aria-hidden="true"></canvas>
-    <p class="opt">Option C · Constellation</p>
+    <p class="opt">Option C · Constellation, round 2</p>
   </header>
 
   <section class="booking" aria-label="Book the Aura Edit">
@@ -151,46 +151,95 @@ const BOOKING_URL = 'https://calendar.app.google/yicmvLFY3YX5Q4Xz9';
 
 const $ = (id) => document.getElementById(id);
 const title = $('title');
-// Thousands of points of light drift in from the fog, gather into the name, breathe in 3D, and scatter from the cursor.
+// A constellation: stars sit on the letterforms, joined by fine lines, twinkling and turning slowly in 3D.
 const sky = $('sky'), ctx = sky.getContext('2d');
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-let W, H, dpr, pts = [], mouse = { x: -1e4, y: -1e4 }, start = performance.now();
+let W, H, dpr, stars = [], links = [], dust = [], mouse = { x: -1e4, y: -1e4 }, start = performance.now(), shoot = null;
 function layout() {
   dpr = Math.min(devicePixelRatio || 1, 2);
   W = sky.clientWidth; H = sky.clientHeight; sky.width = W * dpr; sky.height = H * dpr;
   const off = document.createElement('canvas'); off.width = W; off.height = H; const o = off.getContext('2d');
   const font = getComputedStyle(document.documentElement).getPropertyValue('--display');
   const lines = W < 640 ? ['The Gabu', 'Edit'] : ['The Gabu Edit'];
-  let size = Math.min(H / (lines.length * 1.05), W / (lines.length > 1 ? 4.6 : 7.2));
-  o.font = `700 ${size}px ${font}`; o.textAlign = 'center'; o.textBaseline = 'middle'; o.fillStyle = '#fff';
-  lines.forEach((l, i) => o.fillText(l, W / 2, H / 2 + (i - (lines.length - 1) / 2) * size * 1.02));
-  const data = o.getImageData(0, 0, W, H).data, step = W < 640 ? 2 : 3, old = pts; pts = [];
-  for (let y = 0; y < H; y += step) for (let x = 0; x < W; x += step) if (data[(y * W + x) * 4 + 3] > 128) {
-    const p = old[pts.length] || { x: Math.random() * W, y: Math.random() * H, z: (Math.random() - .5) * 600 };
-    p.tx = x; p.ty = y; p.tz = (Math.random() - .5) * 40; p.vx = p.vy = p.vz = 0; p.s = Math.random(); p.teal = Math.random() < .35;
-    pts.push(p);
+  const size = Math.min(H / (lines.length * 1.1), W / (lines.length > 1 ? 4.8 : 7.8));
+  o.font = `300 ${size}px ${font}`; o.textAlign = 'center'; o.textBaseline = 'middle'; o.fillStyle = '#fff';
+  lines.forEach((l, i) => o.fillText(l, W / 2, H / 2 + (i - (lines.length - 1) / 2) * size * 1.05));
+  const data = o.getImageData(0, 0, W, H).data, step = Math.max(4, Math.round(size / 17)), cand = [];
+  for (let y = 0; y < H; y += 2) for (let x = 0; x < W; x += 2) if (data[(y * W + x) * 4 + 3] > 140) cand.push([x, y]);
+  // Poisson-style thinning: keep points at least `step` apart, so stars trace each stroke.
+  const grid = new Map(), key = (x, y) => (Math.floor(x / step)) + ',' + (Math.floor(y / step)), kept = [];
+  for (let i = cand.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [cand[i], cand[j]] = [cand[j], cand[i]]; }
+  for (const [x, y] of cand) {
+    let ok = true; const gx = Math.floor(x / step), gy = Math.floor(y / step);
+    for (let a = -1; a <= 1 && ok; a++) for (let b = -1; b <= 1 && ok; b++) for (const q of grid.get((gx + a) + ',' + (gy + b)) || []) if ((q[0] - x) ** 2 + (q[1] - y) ** 2 < step * step) { ok = false; break; }
+    if (ok) { kept.push([x, y]); const k = key(x, y); grid.has(k) ? grid.get(k).push([x, y]) : grid.set(k, [[x, y]]); }
   }
+  const old = stars; stars = kept.map(([x, y], i) => {
+    const p = old[i] || { x: Math.random() * W, y: Math.random() * H, z: (Math.random() - .5) * 900 };
+    const mag = Math.random();
+    return Object.assign(p, { tx: x, ty: y, tz: (Math.random() - .5) * 50, vx: 0, vy: 0, vz: 0, ph: Math.random() * 6.283,
+      r: (mag > .95 ? 2.4 : mag > .75 ? 1.5 : 1) * (W < 640 ? .75 : 1), bright: mag > .93, teal: Math.random() < .4 });
+  });
+  links = []; const lim = (step * 1.7) ** 2;
+  stars.forEach((a, i) => {
+    const near = [];
+    for (let j = i + 1; j < stars.length; j++) { const b = stars[j], d = (a.tx - b.tx) ** 2 + (a.ty - b.ty) ** 2; if (d < lim) near.push([d, j]); }
+    near.sort((u, v) => u[0] - v[0]).slice(0, 2).forEach(([, j]) => links.push([i, j]));
+  });
+  dust = Array.from({ length: Math.round(W * H / 2600) }, () => ({ x: Math.random() * W, y: Math.random() * H, z: Math.random(), ph: Math.random() * 6.283 }));
 }
 sky.addEventListener('pointermove', (e) => { const r = sky.getBoundingClientRect(); mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top; });
 sky.addEventListener('pointerleave', () => { mouse.x = mouse.y = -1e4; });
 function frame(now) {
   const t = (now - start) / 1000;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
-  const rot = still ? 0 : Math.sin(t * 0.35) * 0.32, cos = Math.cos(rot), sin = Math.sin(rot), f = 700;
-  ctx.globalCompositeOperation = 'lighter';
-  for (const p of pts) {
-    const wob = still ? 0 : Math.sin(t * 1.3 + p.s * 12) * 6;
-    let ax = (p.tx - p.x) * 0.06, ay = (p.ty - p.y) * 0.06, az = (p.tz + wob - p.z) * 0.06;
+  // background dust drifts slowly, nearer specks faster
+  for (const d of dust) {
+    if (!still) { d.x -= 0.08 + d.z * 0.25; if (d.x < 0) d.x += W; }
+    ctx.fillStyle = `rgba(220,255,245,${(0.12 + 0.25 * d.z) * (0.6 + 0.4 * Math.sin(t * 1.5 + d.ph))})`;
+    ctx.fillRect(d.x, d.y, 0.6 + d.z, 0.6 + d.z);
+  }
+  const rot = still ? 0 : Math.sin(t * 0.45) * 0.22, tilt = still ? 0 : Math.sin(t * 0.31) * 0.1, cr = Math.cos(rot), sr = Math.sin(rot), f = 800;
+  const drift = still ? 0 : Math.sin(t * 0.6) * 10;
+  for (const p of stars) {
+    let ax = (p.tx - p.x) * 0.05, ay = (p.ty - p.y) * 0.05, az = (p.tz - p.z) * 0.05;
     const dx = p.x - mouse.x, dy = p.y - mouse.y, d2 = dx * dx + dy * dy;
-    if (d2 < 9000) { const k = (9000 - d2) / 9000 * 6; ax += dx / Math.sqrt(d2 + 1) * k; ay += dy / Math.sqrt(d2 + 1) * k; az += k * 8; }
-    p.vx = (p.vx + ax) * 0.84; p.vy = (p.vy + ay) * 0.84; p.vz = (p.vz + az) * 0.84;
+    if (d2 < 10000) { const k = (10000 - d2) / 10000 * 5, d = Math.sqrt(d2 + 1); ax += dx / d * k; ay += dy / d * k; az += k * 10; }
+    p.vx = (p.vx + ax) * 0.85; p.vy = (p.vy + ay) * 0.85; p.vz = (p.vz + az) * 0.85;
     p.x += p.vx; p.y += p.vy; p.z += p.vz;
     if (still) { p.x = p.tx; p.y = p.ty; p.z = p.tz; }
-    const cx = p.x - W / 2, rx = cx * cos - p.z * sin, rz = cx * sin + p.z * cos, sc = f / (f + rz);
-    const sx = W / 2 + rx * sc, sy = H / 2 + (p.y - H / 2) * sc;
-    const tw = 0.55 + 0.45 * Math.sin(t * 2 + p.s * 30), r = (W < 640 ? 1.1 : 1.5) * sc;
-    ctx.fillStyle = p.teal ? `rgba(69,255,192,${0.9 * tw})` : `rgba(240,255,250,${0.75 * tw})`;
-    ctx.beginPath(); ctx.arc(sx, sy, r, 0, 6.283); ctx.fill();
+    const cx = p.x - W / 2, cy = p.y - H / 2 + drift, rx = cx * cr - p.z * sr, rz = cx * sr + p.z * cr;
+    const ry = cy * Math.cos(tilt) - rz * Math.sin(tilt), rz2 = cy * Math.sin(tilt) + rz * Math.cos(tilt), sc = f / (f + rz2);
+    p.sx = W / 2 + rx * sc; p.sy = H / 2 + ry * sc; p.sc = sc;
+  }
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.lineWidth = 0.7;
+  for (const [i, j] of links) {
+    const a = stars[i], b = stars[j], sh = 0.3 + 0.18 * Math.sin(t * 1.2 + a.ph);
+    ctx.strokeStyle = `rgba(46,255,199,${sh})`;
+    ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy); ctx.stroke();
+  }
+  for (const p of stars) {
+    const tw = 0.55 + 0.45 * Math.sin(t * (1.6 + p.ph * 0.3) + p.ph), r = p.r * p.sc;
+    const c = p.teal ? '46,255,199' : '240,255,251';
+    const g = ctx.createRadialGradient(p.sx, p.sy, 0, p.sx, p.sy, r * 3.2);
+    g.addColorStop(0, `rgba(${c},${tw})`); g.addColorStop(0.3, `rgba(${c},${0.4 * tw})`); g.addColorStop(1, `rgba(${c},0)`);
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.sx, p.sy, r * 3.2, 0, 6.283); ctx.fill();
+    if (p.bright) {
+      ctx.strokeStyle = `rgba(${c},${0.55 * tw})`; ctx.lineWidth = 0.8; const L = r * 6 * tw;
+      ctx.beginPath(); ctx.moveTo(p.sx - L, p.sy); ctx.lineTo(p.sx + L, p.sy); ctx.moveTo(p.sx, p.sy - L); ctx.lineTo(p.sx, p.sy + L); ctx.stroke();
+      ctx.lineWidth = 0.7;
+    }
+  }
+  // an occasional shooting star
+  if (!still) {
+    if (!shoot && Math.random() < 0.006) shoot = { x: Math.random() * W * 0.6, y: Math.random() * H * 0.3, life: 0 };
+    if (shoot) {
+      shoot.life += 1; const L = 80, x = shoot.x + shoot.life * 9, y = shoot.y + shoot.life * 3.5, a = 1 - shoot.life / 50;
+      const g = ctx.createLinearGradient(x - L, y - L * 0.39, x, y); g.addColorStop(0, 'rgba(46,255,199,0)'); g.addColorStop(1, `rgba(240,255,251,${a})`);
+      ctx.strokeStyle = g; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(x - L, y - L * 0.39); ctx.lineTo(x, y); ctx.stroke(); ctx.lineWidth = 0.7;
+      if (shoot.life > 50) shoot = null;
+    }
   }
   ctx.globalCompositeOperation = 'source-over';
   if (!still) requestAnimationFrame(frame);

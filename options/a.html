@@ -7,9 +7,9 @@
 <meta name="theme-color" content="#15181A">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700;800&family=Manrope:wght@400;600;700&family=JetBrains+Mono:wght@400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,600..900,0..100,0..1&family=Manrope:wght@400;600;700&family=JetBrains+Mono:wght@400&display=swap">
 <style>
-:root{--portal:#0B0D0E;--charcoal:#15181A;--rule:#2B3033;--muted:#9A9A9A;--dim:#5E5F60;--ink:#ECECEC;--teal:#45FFC0;--display:'Unbounded',system-ui,sans-serif;--ui:'Manrope',system-ui,sans-serif;
+:root{--portal:#0B0D0E;--charcoal:#15181A;--rule:#2B3033;--muted:#9A9A9A;--dim:#5E5F60;--ink:#ECECEC;--teal:#45FFC0;--display:'Fraunces',Georgia,serif;--ui:'Manrope',system-ui,sans-serif;
   --arrive:cubic-bezier(.34,1.56,.64,1);--flow:cubic-bezier(.65,0,.35,1);--settle:cubic-bezier(.22,1,.36,1)}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--charcoal);color:var(--ink)}
@@ -99,9 +99,10 @@ header{padding-top:10vh;gap:20px}
 @media (max-width:480px){.cta{letter-spacing:.1em}.grid{gap:6px}}
 
 .stage3d{perspective:900px;width:100%;display:flex;justify-content:center}
-#title{font-family:var(--display);font-weight:800;font-size:clamp(46px,10.5vw,150px);letter-spacing:.01em;line-height:1.05;color:#F4FFFB;
+#title{font-family:var(--display);font-weight:900;font-variation-settings:'SOFT' 100,'WONK' 1,'opsz' 144;font-size:clamp(52px,11.5vw,168px);letter-spacing:.005em;line-height:1.02;color:#F6FFFC;
   transform-style:preserve-3d;transform:rotateX(var(--rx,8deg)) rotateY(var(--ry,0deg));transition:transform .5s var(--settle)}
-#title .ltr{animation:float 5.5s var(--flow) infinite}
+#title .ltr{animation:bob 3.4s var(--flow) infinite;transform-origin:50% 90%}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(0) scale(1,1)}15%{transform:translateY(6px) rotate(-2deg) scale(1.08,.9)}45%{transform:translateY(-26px) rotate(3deg) scale(.94,1.08)}70%{transform:translateY(-4px) rotate(-1deg) scale(1.03,.97)}}
 .opt{margin:0;font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.2em;color:var(--dim);text-transform:uppercase}
 
 </style>
@@ -110,7 +111,7 @@ header{padding-top:10vh;gap:20px}
 <main>
   <header>
     <div class="stage3d"><h1 aria-label="The Gabu Edit" id="title"></h1></div>
-    <p class="opt">Option A · Depth</p>
+    <p class="opt">Option A · Depth, round 2</p>
   </header>
 
   <section class="booking" aria-label="Book the Aura Edit">
@@ -166,16 +167,16 @@ const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 addEventListener('pointermove', (e) => { tx = (e.clientX / innerWidth - 0.5); ty = (e.clientY / innerHeight - 0.5); });
 function extrude(now) {
   const t = (now - t0) / 1000;
-  const ax = still ? tx : tx * 0.8 + Math.sin(t * 0.5) * 0.35, ay = still ? ty : ty * 0.6 + Math.cos(t * 0.4) * 0.2;
+  const ax = still ? tx : tx * 0.6 + Math.sin(t * 0.7) * 0.55, ay = still ? ty : ty * 0.5 + Math.cos(t * 0.55) * 0.35;
   cx += (ax - cx) * 0.06; cy += (ay - cy) * 0.06;
-  title.style.setProperty('--ry', (cx * 26) + 'deg'); title.style.setProperty('--rx', (10 - cy * 18) + 'deg');
+  title.style.setProperty('--ry', (cx * 30) + 'deg'); title.style.setProperty('--rx', (10 - cy * 22) + 'deg');
   const depth = Math.max(10, Math.round(parseFloat(getComputedStyle(title).fontSize) / 9));
   const dx = -cx * 1.6, dy = 1 + cy * -0.6, layers = [];
   for (let i = 1; i <= depth; i++) {
-    const k = i / depth, g = Math.round(255 - 200 * k), r = Math.round(40 - 30 * k), b = Math.round(170 - 120 * k);
+    const k = i / depth, g = Math.round(255 - 170 * k), r = Math.round(46 - 36 * k), b = Math.round(205 - 130 * k);
     layers.push(`${(dx * i).toFixed(1)}px ${(dy * i).toFixed(1)}px 0 rgb(${r},${g},${b})`);
   }
-  layers.push(`${(dx * depth).toFixed(1)}px ${(dy * depth + 10).toFixed(1)}px 30px rgba(0,0,0,.6)`, '0 0 60px rgba(69,255,192,.35)');
+  layers.push(`${(dx * depth).toFixed(1)}px ${(dy * depth + 14).toFixed(1)}px 34px rgba(0,0,0,.65)`, '0 0 22px rgba(46,255,199,.75)', '0 0 70px rgba(46,255,199,.55)', '0 0 140px rgba(46,255,199,.3)');
   title.style.textShadow = layers.join(',');
   if (!still) requestAnimationFrame(extrude);
 }
