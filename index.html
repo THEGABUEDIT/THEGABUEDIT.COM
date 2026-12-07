@@ -128,17 +128,19 @@ main{position:relative;z-index:1}
 @keyframes unfold{to{opacity:1;transform:none}}
 @media (max-width:560px){.slots{grid-template-columns:repeat(3,minmax(0,1fr))}.tz select{min-width:0;width:100%}}
 
-/* Arrow to The Daily Edit */
-.to-daily{position:absolute;top:18px;right:18px;z-index:5;width:48px;height:48px;display:flex;align-items:center;justify-content:center;color:var(--teal);
-  filter:drop-shadow(0 0 6px rgba(69,255,192,.9)) drop-shadow(0 0 18px rgba(69,255,192,.5));animation:nudge 2.4s var(--flow) infinite}
-.to-daily svg{width:26px;height:26px}
-.to-daily:hover{animation-play-state:paused;transform:translateX(4px)}
-.to-daily:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:50%}
-@keyframes nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(5px)}}
+/* Arrow to The Daily Edit: drawn like the Daily Edit journey line (1.6px teal stroke, faint trail, a travelling glow) */
+.to-daily{position:absolute;top:14px;right:14px;z-index:5;width:72px;height:48px;display:flex;align-items:center;justify-content:center}
+.to-daily svg{width:60px;height:30px;overflow:visible}
+.to-daily .trail{fill:none;stroke:rgba(69,255,192,.18);stroke-width:1.2}
+.to-daily .live{fill:none;stroke:var(--teal);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 6px rgba(69,255,192,.9))}
+.to-daily .run{stroke-dasharray:22 100;animation:run 2.8s linear infinite}
+.to-daily:hover .run{animation-duration:1.2s}
+.to-daily:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+@keyframes run{from{stroke-dashoffset:122}to{stroke-dashoffset:0}}
 </style>
 </head>
 <body>
-<a class="to-daily" href="/daily-edit" aria-label="The Daily Edit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
+<a class="to-daily" href="/daily-edit" aria-label="The Daily Edit"><svg viewBox="0 0 60 30" aria-hidden="true"><path class="trail" d="M2 22 C 14 22, 18 8, 30 10 S 48 16, 56 15"/><path class="live run" pathLength="100" d="M2 22 C 14 22, 18 8, 30 10 S 48 16, 56 15"/><path class="live" d="M50 9.5 L56 15 L50.5 20.5"/></svg></a>
 <main>
   <header>
     <canvas id="nerves" aria-hidden="true"></canvas>
