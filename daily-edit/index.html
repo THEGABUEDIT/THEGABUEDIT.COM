@@ -52,25 +52,24 @@ input[type=email]:focus{outline:none;border-bottom-color:var(--teal);box-shadow:
 .steps{display:flex;gap:10px;align-items:center;font-family:var(--mono);font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--dim)}
 .steps i{width:7px;height:7px;border-radius:50%;background:var(--teal);box-shadow:0 0 10px rgba(69,255,192,.8);animation:beat 2.4s var(--flow) infinite}
 @keyframes beat{0%,100%{transform:scale(.7);opacity:.5}50%{transform:scale(1.2);opacity:1}}
-/* Arrow: drawn like the Daily Edit journey line, with a beam of light running along it */
-.to-daily{position:absolute;top:14px;right:14px;z-index:5;width:76px;height:52px;display:flex;align-items:center;justify-content:center}
+/* Arrow: drawn like the Daily Edit journey line; light sweeps toward the point, the arrow drifts that way and its head echoes forward */
+.to-daily{position:absolute;top:14px;right:14px;z-index:5;width:80px;height:52px;display:flex;align-items:center;justify-content:center}
 .to-daily.back{right:auto;left:14px}
 .to-daily.back svg{transform:scaleX(-1)}
-.to-daily svg{width:60px;height:30px;overflow:visible}
-.to-daily .trail{fill:none;stroke:rgba(69,255,192,.35);stroke-width:1.2;filter:drop-shadow(0 0 3px rgba(69,255,192,.6))}
-.to-daily .live{fill:none;stroke:var(--teal);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.to-daily .halo{fill:none;stroke:var(--teal);stroke-width:5;stroke-linecap:round;opacity:.55;filter:blur(3px)}
-.to-daily .core{fill:none;stroke:#F4FFFB;stroke-width:1.6;stroke-linecap:round}
-.to-daily .beam{stroke-dasharray:30 100;animation:beam 1.8s cubic-bezier(.5,0,.6,1) infinite}
-.to-daily .head{animation:flash 1.8s cubic-bezier(.5,0,.6,1) infinite}
-.to-daily:hover .beam,.to-daily:hover .head{animation-duration:.9s}
+.to-daily svg{width:62px;height:30px;overflow:visible}
+.to-daily .drift{animation:drift 1.6s cubic-bezier(.45,0,.55,1) infinite}
+.to-daily .trail{fill:none;stroke:rgba(69,255,192,.4);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 3px rgba(69,255,192,.7))}
+.to-daily .sweep{fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 4px rgba(69,255,192,1)) drop-shadow(0 0 10px rgba(69,255,192,.8))}
+.to-daily .echo{fill:none;stroke:var(--teal);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 5px rgba(69,255,192,.9));animation:echo 1.6s cubic-bezier(.3,0,.4,1) infinite}
+.to-daily .echo.e2{animation-delay:.25s}
+.to-daily:hover .drift,.to-daily:hover .echo{animation-duration:.8s}
 .to-daily:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-@keyframes beam{from{stroke-dashoffset:130}to{stroke-dashoffset:0}}
-@keyframes flash{0%,70%{filter:drop-shadow(0 0 4px rgba(69,255,192,.8));stroke:var(--teal)}85%{filter:drop-shadow(0 0 6px #fff) drop-shadow(0 0 16px rgba(69,255,192,1)) drop-shadow(0 0 30px rgba(69,255,192,.7));stroke:#F4FFFB}100%{filter:drop-shadow(0 0 4px rgba(69,255,192,.8));stroke:var(--teal)}}
+@keyframes drift{0%{transform:translateX(-3px)}60%{transform:translateX(4px)}100%{transform:translateX(-3px)}}
+@keyframes echo{0%,35%{transform:translateX(0);opacity:0}50%{opacity:1}100%{transform:translateX(14px);opacity:0}}
 </style></head>
 <body><canvas id="nerves" aria-hidden="true"></canvas>
 <main id="m">
-  <a class="to-daily back" href="/" aria-label="Back to The GABU Edit"><svg viewBox="0 0 60 30" aria-hidden="true"><path class="trail" d="M2 22 C 14 22, 18 8, 30 10 S 48 16, 56 15"/><path class="halo beam" pathLength="100" d="M2 22 C 14 22, 18 8, 30 10 S 48 16, 56 15"/><path class="core beam" pathLength="100" d="M2 22 C 14 22, 18 8, 30 10 S 48 16, 56 15"/><path class="live head" d="M50 9.5 L56 15 L50.5 20.5"/></svg></a>
+  <a class="to-daily back" href="/" aria-label="Back to The GABU Edit"><svg viewBox="0 0 62 30" aria-hidden="true"><defs><linearGradient id="beamB" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="60" y2="0"><stop offset="0" stop-color="#45FFC0" stop-opacity="0"/><stop offset=".3" stop-color="#45FFC0" stop-opacity=".15"/><stop offset=".46" stop-color="#45FFC0" stop-opacity="1"/><stop offset=".5" stop-color="#F4FFFB" stop-opacity="1"/><stop offset=".53" stop-color="#45FFC0" stop-opacity="0"/><animateTransform attributeName="gradientTransform" type="translate" from="-32 0" values="-32 0;34 0" dur="1.6s" repeatCount="indefinite"/></linearGradient></defs><g class="drift"><path class="trail" d="M2 15 C 14 15, 20 10, 32 11.5 S 48 15, 56 15"/><path class="trail" d="M50 9.5 L56 15 L50 20.5"/><path class="sweep" stroke="url(#beamB)" d="M2 15 C 14 15, 20 10, 32 11.5 S 48 15, 56 15"/><path class="sweep" stroke="url(#beamB)" d="M50 9.5 L56 15 L50 20.5"/><path class="echo" d="M50 9.5 L56 15 L50 20.5"/><path class="echo e2" d="M50 9.5 L56 15 L50 20.5"/></g></svg></a>
   <svg class="path" id="path" aria-hidden="true"><path class="trail" id="p1"/><path class="live" id="p2"/></svg>
   <div class="col">
     <div class="top neon rise" style="text-align:left">The GABU Edit</div>
