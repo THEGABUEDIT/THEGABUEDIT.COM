@@ -273,7 +273,7 @@ requestAnimationFrame(extrude);
         const a = head ? 0.75 : (key ? 0.5 : 0.1 + 0.3 * (k / c.n));
         const g = !head && !key && Math.random() < 0.025 ? GLYPHS[Math.floor(Math.random() * GLYPHS.length)] : ch;
         if (head) { cx.shadowColor = 'rgba(160,255,220,.95)'; cx.shadowBlur = 12; }
-        cx.fillStyle = head ? `rgba(240,255,250,${a})` : (key ? `rgba(120,255,190,${a})` : `rgba(30,235,140,${a})`);
+        cx.fillStyle = head ? `rgba(240,255,250,${a})` : (key ? `rgba(255,255,255,${a})` : `rgba(30,235,140,${a})`);
         cx.fillText(g, c.x, y); cx.shadowBlur = 0;
       }
     }

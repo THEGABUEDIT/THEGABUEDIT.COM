@@ -10,6 +10,7 @@ body{font-family:var(--ui);min-height:100vh;overflow-x:hidden;-webkit-font-smoot
 #nerves{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;pointer-events:none}
 main{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:56px 24px 96px}
 .top{font-family:var(--mono);font-size:12px;letter-spacing:.42em;text-transform:uppercase;color:var(--dim);text-align:center}
+.top.neon{color:var(--teal);font-size:13px;text-shadow:0 0 8px rgba(69,255,192,.9),0 0 22px rgba(69,255,192,.55),0 0 44px rgba(69,255,192,.3)}
 .kicker{margin:0;font-size:13px;font-weight:600;letter-spacing:.42em;text-transform:uppercase;color:var(--teal);text-shadow:0 0 12px rgba(69,255,192,.6)}
 .headline{margin:0;font-family:var(--display);font-weight:900;font-variation-settings:'SOFT' 100,'WONK' 1,'opsz' 144;line-height:1.02;color:#F6FFFC;letter-spacing:.005em}
 .headline{white-space:nowrap}.headline .w{white-space:nowrap}
@@ -27,10 +28,10 @@ input[type=email]:focus{outline:none;border-bottom-color:var(--teal);box-shadow:
 .pill:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
 .note{min-height:1.4em;margin:0;font-family:var(--mono);font-size:12px;letter-spacing:.12em;color:var(--teal)}
 .sign{display:flex;flex-direction:column;gap:10px;padding-top:32px;border-top:1px solid var(--rule)}
-.sign b{font-size:12px;font-weight:600;letter-spacing:.42em;text-transform:uppercase;color:var(--teal)}
+.sign b{font-size:12px;font-weight:600;letter-spacing:.42em;text-transform:uppercase;color:#FFFFFF;text-shadow:0 0 10px rgba(255,255,255,.45)}
 .sign i{font-family:var(--display);font-style:italic;font-weight:300;font-size:20px;color:var(--muted)}
-.sign code{font-family:var(--mono);font-size:18px;letter-spacing:.14em;color:var(--teal);text-shadow:0 0 8px rgba(69,255,192,.8),0 0 22px rgba(69,255,192,.4)}
-.sign code::after{content:'_';margin-left:4px;animation:blink 1s steps(1) infinite}
+.sign code{font-family:var(--mono);font-size:18px;letter-spacing:.14em;color:rgba(30,235,140,.32)}
+.sign code::after{content:'_';margin-left:4px;animation:blink 1s steps(1) infinite;opacity:.6}
 @keyframes blink{50%{opacity:0}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .rise{opacity:0;transform:translateY(18px);filter:blur(10px);animation:rise 1.1s var(--settle) forwards}
@@ -56,7 +57,7 @@ input[type=email]:focus{outline:none;border-bottom-color:var(--teal);box-shadow:
 <main id="m">
   <svg class="path" id="path" aria-hidden="true"><path class="trail" id="p1"/><path class="live" id="p2"/></svg>
   <div class="col">
-    <div class="top rise" style="text-align:left">The GABU Edit</div>
+    <div class="top neon rise" style="text-align:left">The GABU Edit</div>
     <div class="steps rise" style="animation-delay:.15s"><i></i>The Editor&rsquo;s Arc</div>
     <h1 class="headline rise" style="animation-delay:.3s" data-split>The Daily Edit</h1>
     <p class="lede rise" style="animation-delay:.5s">The journey of a hero is mapped one edit at a time.</p>
@@ -141,7 +142,7 @@ document.fonts.ready.then(fitHead); fitHead(); addEventListener('resize', fitHea
         const a = head ? 0.75 : (key ? 0.5 : 0.1 + 0.3 * (k / c.n));
         const g = !head && !key && Math.random() < 0.025 ? GLYPHS[Math.floor(Math.random() * GLYPHS.length)] : ch;
         if (head) { cx.shadowColor = 'rgba(160,255,220,.95)'; cx.shadowBlur = 12; }
-        cx.fillStyle = head ? `rgba(240,255,250,${a})` : (key ? `rgba(120,255,190,${a})` : `rgba(30,235,140,${a})`);
+        cx.fillStyle = head ? `rgba(240,255,250,${a})` : (key ? `rgba(255,255,255,${a})` : `rgba(30,235,140,${a})`);
         cx.fillText(g, c.x, y); cx.shadowBlur = 0;
       }
     }
