@@ -99,7 +99,7 @@ header{padding-top:10vh;gap:20px}
 @media (max-width:480px){.cta{letter-spacing:.1em}.grid{gap:6px}}
 
 .stage3d{perspective:900px;width:100%;display:flex;justify-content:center}
-#title{font-family:var(--display);font-weight:900;font-variation-settings:'SOFT' 100,'WONK' 1,'opsz' 144;font-size:clamp(52px,11.5vw,168px);letter-spacing:.005em;line-height:1.02;color:#F6FFFC;
+#title{font-family:var(--display);font-weight:900;font-variation-settings:'SOFT' 100,'WONK' 1,'opsz' 144;font-size:clamp(30px,10vw,150px);letter-spacing:.005em;line-height:1.02;color:#F6FFFC;white-space:nowrap;
   transform-style:preserve-3d;transform:rotateX(var(--rx,8deg)) rotateY(var(--ry,0deg));transition:transform .5s var(--settle)}
 #title .ltr{animation:bob 3.4s var(--flow) infinite;transform-origin:50% 90%}
 @keyframes bob{0%,100%{transform:translateY(0) rotate(0) scale(1,1)}15%{transform:translateY(6px) rotate(-2deg) scale(1.08,.9)}45%{transform:translateY(-26px) rotate(3deg) scale(.94,1.08)}70%{transform:translateY(-4px) rotate(-1deg) scale(1.03,.97)}}
@@ -165,6 +165,14 @@ let n = 0;
   [...word].forEach((ch) => { const s = document.createElement('span'); s.className = 'ltr'; s.style.animationDelay = (n++ * 0.11) + 's'; s.textContent = ch; ws.appendChild(s); });
   title.appendChild(ws);
 });
+// Keep the title on one line at every screen width.
+function fitTitle() {
+  title.style.fontSize = '';
+  const max = title.parentElement.clientWidth * 0.9, w = title.scrollWidth;
+  if (w > max) title.style.fontSize = (parseFloat(getComputedStyle(title).fontSize) * max / w) + 'px';
+}
+document.fonts.ready.then(fitTitle); fitTitle();
+let ft; addEventListener('resize', () => { clearTimeout(ft); ft = setTimeout(fitTitle, 120); });
 // Extruded depth: the shadow stack follows the tilt, so the letters read as solid 3D forms.
 let tx = 0.15, ty = -0.35, cx = tx, cy = ty, t0 = performance.now();
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
