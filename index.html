@@ -127,9 +127,18 @@ main{position:relative;z-index:1}
 .cta.off{opacity:.35;pointer-events:none;box-shadow:none}
 @keyframes unfold{to{opacity:1;transform:none}}
 @media (max-width:560px){.slots{grid-template-columns:repeat(3,minmax(0,1fr))}.tz select{min-width:0;width:100%}}
+
+/* Arrow to The Daily Edit */
+.to-daily{position:absolute;top:18px;right:18px;z-index:5;width:48px;height:48px;display:flex;align-items:center;justify-content:center;color:var(--teal);
+  filter:drop-shadow(0 0 6px rgba(69,255,192,.9)) drop-shadow(0 0 18px rgba(69,255,192,.5));animation:nudge 2.4s var(--flow) infinite}
+.to-daily svg{width:26px;height:26px}
+.to-daily:hover{animation-play-state:paused;transform:translateX(4px)}
+.to-daily:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:50%}
+@keyframes nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(5px)}}
 </style>
 </head>
 <body>
+<a class="to-daily" href="/daily-edit" aria-label="The Daily Edit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
 <main>
   <header>
     <canvas id="nerves" aria-hidden="true"></canvas>
