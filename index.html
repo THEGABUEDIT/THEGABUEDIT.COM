@@ -109,6 +109,24 @@ header{padding-top:10vh;gap:20px}
 main{position:relative;z-index:1}
 .cal{background:rgba(11,13,14,.92);backdrop-filter:blur(2px)}
 
+
+/* Time slots */
+.tz{display:flex;flex-direction:column;align-items:center;gap:10px;font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.tz select{min-height:44px;min-width:260px;max-width:100%;padding:0 14px;background:var(--portal);color:var(--ink);border:1px solid var(--rule);font:15px var(--ui);letter-spacing:.02em;text-transform:none}
+.tz select:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.slots{width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.slot{min-height:56px;border:1px solid var(--rule);background:rgba(11,13,14,.92);color:var(--ink);font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px;
+  opacity:0;transform:translateY(-10px) scale(.92);animation:unfold .5s var(--arrive) forwards;transition:border-color .2s,background .2s}
+.slot b{font-size:15px;font-weight:600;letter-spacing:.03em}
+.slot small{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted)}
+.slot:hover:not(:disabled),.slot.on{border-color:var(--teal)}
+.slot.on{background:rgba(69,255,192,.14);box-shadow:0 0 18px rgba(69,255,192,.3)}
+.slot:disabled{opacity:.3!important;cursor:default}
+.slot:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.chosen{font-size:16px!important;color:var(--muted);min-height:1.4em}
+.cta.off{opacity:.35;pointer-events:none;box-shadow:none}
+@keyframes unfold{to{opacity:1;transform:none}}
+@media (max-width:560px){.slots{grid-template-columns:repeat(3,minmax(0,1fr))}.tz select{min-width:0;width:100%}}
 </style>
 </head>
 <body>
@@ -146,7 +164,12 @@ main{position:relative;z-index:1}
 
     <div class="book" id="book" aria-live="polite">
       <p id="picked"></p>
-      <a class="cta" id="cta" target="_blank" rel="noopener">Book the 55-minute call · $44</a>
+      <label class="tz"><span>Your time zone</span>
+        <select id="tz"></select>
+      </label>
+      <div class="slots" id="slots" role="group" aria-label="Choose a time"></div>
+      <p class="chosen" id="chosen"></p>
+      <a class="cta off" id="cta" target="_blank" rel="noopener" aria-disabled="true">Book the 55-minute call · $44</a>
     </div>
   </section>
 </main>
@@ -315,8 +338,54 @@ function render() {
 }
 
 function place(key) {
+  if (key !== picked) slotAt = null;
   picked = key; carrying = false;
   render(); update();
+}
+
+// Time slots: GABU's hours, 9 AM to 9 PM Pacific, shown in the visitor's time zone.
+const HOME_TZ = 'America/Los_Angeles', FIRST_HOUR = 9, LAST_START = 20;
+const ZONES = [['Pacific Time (US & Canada)', 'America/Los_Angeles'], ['Mountain Time (US & Canada)', 'America/Denver'], ['Arizona', 'America/Phoenix'],
+  ['Central Time (US & Canada)', 'America/Chicago'], ['Eastern Time (US & Canada)', 'America/New_York'], ['Atlantic Time (Canada)', 'America/Halifax'],
+  ['Alaska', 'America/Anchorage'], ['Hawaii', 'Pacific/Honolulu'], ['Mexico City', 'America/Mexico_City'], ['São Paulo', 'America/Sao_Paulo'],
+  ['London', 'Europe/London'], ['Paris, Berlin, Rome', 'Europe/Paris'], ['Lagos', 'Africa/Lagos'], ['Johannesburg', 'Africa/Johannesburg'],
+  ['Dubai', 'Asia/Dubai'], ['India', 'Asia/Kolkata'], ['Singapore', 'Asia/Singapore'], ['Tokyo', 'Asia/Tokyo'], ['Sydney', 'Australia/Sydney'], ['Auckland', 'Pacific/Auckland']];
+const tzSel = $('tz');
+let visitorTz = Intl.DateTimeFormat().resolvedOptions().timeZone || HOME_TZ, slotAt = null;
+if (!ZONES.some(([, z]) => z === visitorTz)) ZONES.unshift([visitorTz.replace(/_/g, ' ').split('/').pop() + ' (your device)', visitorTz]);
+ZONES.forEach(([label, z]) => { const o = document.createElement('option'); o.value = z; o.textContent = label; tzSel.appendChild(o); });
+tzSel.value = visitorTz;
+tzSel.addEventListener('change', () => { visitorTz = tzSel.value; renderSlots(); });
+function offsetMin(utc, tz) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).formatToParts(new Date(utc)).map((x) => [x.type, x.value]));
+  return (Date.UTC(+p.year, p.month - 1, +p.day, +p.hour % 24, +p.minute) - utc) / 60000;
+}
+function homeTime(dateKey, hour) {
+  const [y, m, d] = dateKey.split('-').map(Number), guess = Date.UTC(y, m - 1, d, hour);
+  let t = guess - offsetMin(guess, HOME_TZ) * 60000;
+  return t - (offsetMin(t, HOME_TZ) - offsetMin(guess, HOME_TZ)) * 60000;
+}
+const fmt = (t, tz, opts) => new Date(t).toLocaleString('en-US', Object.assign({ timeZone: tz }, opts));
+function renderSlots() {
+  const box = $('slots'); box.innerHTML = '';
+  if (!picked) return;
+  const same = visitorTz === HOME_TZ;
+  for (let h = FIRST_HOUR, i = 0; h <= LAST_START; h++, i++) {
+    const t = homeTime(picked, h), b = document.createElement('button');
+    b.type = 'button'; b.className = 'slot' + (slotAt === t ? ' on' : ''); b.style.animationDelay = (i * 0.035) + 's';
+    b.disabled = t < Date.now() + 3600000;
+    const mine = fmt(t, visitorTz, { hour: 'numeric', minute: '2-digit' });
+    const myDay = fmt(t, visitorTz, { weekday: 'short' }), homeDay = fmt(t, HOME_TZ, { weekday: 'short' });
+    b.innerHTML = `<b>${mine}${myDay !== homeDay ? ' ' + myDay : ''}</b>` + (same ? '' : `<small>${fmt(t, HOME_TZ, { hour: 'numeric', minute: '2-digit' })} PT</small>`);
+    b.setAttribute('aria-label', `${fmt(t, visitorTz, { weekday: 'long', hour: 'numeric', minute: '2-digit' })} your time` + (same ? '' : `, ${fmt(t, HOME_TZ, { hour: 'numeric', minute: '2-digit' })} Pacific`));
+    b.setAttribute('aria-pressed', slotAt === t ? 'true' : 'false');
+    b.addEventListener('click', () => { slotAt = t; renderSlots(); });
+    box.appendChild(b);
+  }
+  const cta = $('cta'), chosen = $('chosen');
+  const valid = slotAt && box.querySelector('.slot.on');
+  cta.classList.toggle('off', !valid); cta.setAttribute('aria-disabled', valid ? 'false' : 'true');
+  chosen.textContent = valid ? fmt(slotAt, visitorTz, { weekday: 'long', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' your time' + (same ? '' : ' · ' + fmt(slotAt, HOME_TZ, { hour: 'numeric', minute: '2-digit' }) + ' Pacific') : 'Choose a time';
 }
 
 function update() {
@@ -327,6 +396,7 @@ function update() {
     const d = new Date(picked + 'T00:00:00');
     $('picked').textContent = 'Aura Edit · ' + d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
     book.classList.remove('show'); void book.offsetWidth; book.classList.add('show');
+    renderSlots();
   } else book.classList.remove('show');
 }
 
