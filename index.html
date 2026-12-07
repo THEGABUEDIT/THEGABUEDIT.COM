@@ -221,7 +221,7 @@ requestAnimationFrame(extrude);
 (() => {
   const cv = $('nerves'), cx = cv.getContext('2d'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let W, H, dpr, fibres = [], somas = [], pulses = [], base, mx = -1e4, my = -1e4, cols = [];
-  const PHRASE = 'Go Ahead, Be yoU. ', KEY = new Set([0, 3, 10, 14]), LH = 18;
+  const PHRASE = 'Go Ahead, Be yoU. ', KEY = new Set([0, 3, 10, 14]), LH = 18, GLYPHS = 'ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉﾊﾋﾌﾍﾎﾏﾐﾑﾒﾓﾔﾕﾖﾗﾘﾙﾚﾛﾜﾝ012345789Z:.=*+<>|';
   function grow(x, y, ang, depth, path) {
     path.push([x, y]);
     const len = 10 + Math.random() * 10;
@@ -241,7 +241,7 @@ requestAnimationFrame(extrude);
     const n = Math.round(W / 20);
     for (let i = 0; i < n; i++) { const f = []; fibres.push(f); grow(Math.random() * W, -20 - Math.random() * 80, Math.PI / 2 + (Math.random() - .5) * .6, 0, f); }
     cols = [];
-    for (let x = 12 + Math.random() * 30; x < W; x += 70 + Math.random() * 60)
+    for (let x = 12 + Math.random() * 30; x < W; x += 42 + Math.random() * 40)
       cols.push({ x, y: Math.random() * H * 1.5, v: 0.4 + Math.random() * 0.7, n: PHRASE.length + Math.floor(Math.random() * PHRASE.length) });
     base = document.createElement('canvas'); base.width = W * dpr; base.height = H * dpr; const b = base.getContext('2d');
     b.scale(dpr, dpr); b.lineCap = 'round';
@@ -262,15 +262,19 @@ requestAnimationFrame(extrude);
     cx.setTransform(1, 0, 0, 1, 0, 0); cx.clearRect(0, 0, cv.width, cv.height); cx.drawImage(base, 0, 0);
     cx.setTransform(dpr, 0, 0, dpr, 0, 0);
     // Faint falling words behind the nerves: "Go ahead, be you."
-    cx.font = "15px 'JetBrains Mono', monospace"; cx.textAlign = 'center';
+    cx.font = "16px 'JetBrains Mono', 'MS Gothic', 'Hiragino Sans', monospace"; cx.textAlign = 'center';
     for (const c of cols) {
       if (!still) { c.y += c.v; if (c.y - c.n * LH > H) { c.y = -10; c.v = 0.4 + Math.random() * 0.7; } }
       for (let k = 0; k < c.n; k++) {
         const ch = PHRASE[k % PHRASE.length], y = c.y - (c.n - 1 - k) * LH;
         if (ch === ' ' || y < -LH || y > H + LH) continue;
-        const key = KEY.has(k % PHRASE.length), a = k === c.n - 1 ? 0.32 : (key ? 0.26 : 0.05 + 0.11 * (k / c.n));
-        cx.fillStyle = k === c.n - 1 || key ? `rgba(220,255,245,${a})` : `rgba(46,255,199,${a})`;
-        cx.fillText(ch, c.x, y);
+        // Matrix-style code: a glowing white head, a green trail, and letters that flicker to code glyphs and back.
+        const head = k === c.n - 1, key = KEY.has(k % PHRASE.length);
+        const a = head ? 0.75 : (key ? 0.5 : 0.1 + 0.3 * (k / c.n));
+        const g = !head && !key && Math.random() < 0.025 ? GLYPHS[Math.floor(Math.random() * GLYPHS.length)] : ch;
+        if (head) { cx.shadowColor = 'rgba(160,255,220,.95)'; cx.shadowBlur = 12; }
+        cx.fillStyle = head ? `rgba(240,255,250,${a})` : (key ? `rgba(120,255,190,${a})` : `rgba(30,235,140,${a})`);
+        cx.fillText(g, c.x, y); cx.shadowBlur = 0;
       }
     }
     cx.globalCompositeOperation = 'lighter'; cx.lineCap = 'round';
