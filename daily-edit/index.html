@@ -5,7 +5,7 @@
 :root{--portal:#0B0D0E;--charcoal:#15181A;--rule:#2B3033;--muted:#9A9A9A;--dim:#5E5F60;--ink:#ECECEC;--teal:#45FFC0;--display:'Fraunces',Georgia,serif;--ui:'Manrope',system-ui,sans-serif;--mono:'JetBrains Mono',monospace;
   --arrive:cubic-bezier(.34,1.56,.64,1);--flow:cubic-bezier(.65,0,.35,1);--settle:cubic-bezier(.22,1,.36,1)}
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--portal);color:var(--ink)}
+html,body{margin:0;background:var(--charcoal);color:var(--ink)}
 body{font-family:var(--ui);min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased}
 #nerves{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;pointer-events:none}
 main{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:56px 24px 96px}
@@ -41,7 +41,7 @@ input[type=email]:focus{outline:none;border-bottom-color:var(--teal);box-shadow:
 @keyframes rise{to{opacity:1;transform:none;filter:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
-#nerves{opacity:.3}
+#nerves{opacity:.85}
 .path{position:absolute;left:0;top:0;width:100%;pointer-events:none;z-index:0;overflow:visible}
 .path .trail{fill:none;stroke:rgba(69,255,192,.18);stroke-width:1.2}
 .path .live{fill:none;stroke:var(--teal);stroke-width:1.6;stroke-linecap:round;filter:drop-shadow(0 0 6px rgba(69,255,192,.9));stroke-dasharray:120 1600;animation:travel 7s linear infinite}
@@ -97,6 +97,8 @@ main#m{padding-top:84px}
 </main>
 <script>
 const $ = (id) => document.getElementById(id);
+// One shared beat: the neon light travels down the journey line and the code falls down the screen together.
+const BEAT = 7000, beat = () => (performance.now() % BEAT) / BEAT;
 
 document.querySelectorAll('[data-split]').forEach((h) => {
   const txt = h.textContent; h.setAttribute('aria-label', txt); h.textContent = ''; let n = 0;
@@ -136,7 +138,7 @@ document.fonts.ready.then(fitHead); fitHead(); addEventListener('resize', fitHea
     for (let i = 0; i < n; i++) { const f = []; fibres.push(f); grow(Math.random() * W, -20 - Math.random() * 80, Math.PI / 2 + (Math.random() - .5) * .6, 0, f); }
     cols = [];
     for (let x = 12 + Math.random() * 30; x < W; x += 42 + Math.random() * 40)
-      cols.push({ x, y: Math.random() * H * 1.5, v: 0.4 + Math.random() * 0.7, n: PHRASE.length + Math.floor(Math.random() * PHRASE.length) });
+      cols.push({ x, j: (Math.random() - .5) * 0.18, n: PHRASE.length + Math.floor(Math.random() * PHRASE.length), y: 0 });
     base = document.createElement('canvas'); base.width = W * dpr; base.height = H * dpr; const b = base.getContext('2d');
     b.scale(dpr, dpr); b.lineCap = 'round';
     for (const f of fibres) {
@@ -158,7 +160,7 @@ document.fonts.ready.then(fitHead); fitHead(); addEventListener('resize', fitHea
     // Faint falling words behind the nerves: "Go ahead, be you."
     cx.font = "16px 'JetBrains Mono', 'MS Gothic', 'Hiragino Sans', monospace"; cx.textAlign = 'center';
     for (const c of cols) {
-      if (!still) { c.y += c.v; if (c.y - c.n * LH > H) { c.y = -10; c.v = 0.4 + Math.random() * 0.7; } }
+      c.y = (window.beamY != null ? window.beamY : beat() * (H + c.n * LH)) + c.j * 420;
       for (let k = 0; k < c.n; k++) {
         const ch = PHRASE[k % PHRASE.length], y = c.y - (c.n - 1 - k) * LH;
         if (ch === ' ' || y < -LH || y > H + LH) continue;
@@ -203,7 +205,16 @@ document.fonts.ready.then(fitHead); fitHead(); addEventListener('resize', fitHea
 
 (() => {
   // One unbroken line enters at the top, threads past the title and descends into the dark well around the form.
-  const m = $('m'), svg = $('path');
+  const m = $('m'), svg = $('path'); let len = 0;
+  (function tick() {
+    if (len) {
+      const head = beat() * (len + 140); $('p2').style.strokeDashoffset = 140 - head;
+      // Where the neon light is on screen right now: the falling code follows it down.
+      const pt = $('p2').getPointAtLength(Math.min(len, head)), mt = m.getBoundingClientRect().top;
+      window.beamY = pt.y + mt + Math.max(0, head - len);
+    }
+    requestAnimationFrame(tick);
+  })();
   function draw() {
     const W = m.clientWidth, H = m.scrollHeight, col = m.querySelector('.col').getBoundingClientRect(), mr = m.getBoundingClientRect();
     const L = col.left - mr.left, R = col.right - mr.left, well = m.querySelector('.shadow').getBoundingClientRect(), wy = well.top - mr.top, wb = well.bottom - mr.top;
@@ -211,7 +222,7 @@ document.fonts.ready.then(fitHead); fitHead(); addEventListener('resize', fitHea
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.style.height = H + 'px';
     const d = `M ${W * .5} 0 C ${W * .5} 40, ${xl} 30, ${xl} 120 S ${xr} ${wy * .45}, ${xr} ${wy * .7} S ${xl} ${wy - 40}, ${xl + 30} ${wy} L ${xl + 30} ${wb - 30} C ${xl + 30} ${wb + 30}, ${W * .5} ${wb}, ${W * .5} ${H}`;
     $('p1').setAttribute('d', d); $('p2').setAttribute('d', d);
-    const len = $('p2').getTotalLength(); $('p2').style.strokeDasharray = `140 ${len}`; $('p2').animate([{ strokeDashoffset: len + 140 }, { strokeDashoffset: 0 }], { duration: 9000, iterations: Infinity });
+    len = $('p2').getTotalLength(); $('p2').style.strokeDasharray = `140 ${len + 140}`;
     $('p2').style.animation = 'none';
   }
   document.fonts.ready.then(draw); let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(draw, 150); });
