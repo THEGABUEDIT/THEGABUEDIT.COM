@@ -177,7 +177,7 @@ main{position:relative;z-index:1}
 
 <script>
 // Aura Edit booking page. Swap this one link to change booking tools.
-const BOOKING_URL = 'https://calendar.app.google/yicmvLFY3YX5Q4Xz9';
+const BOOKING_URL = 'https://cal.com/gabu-vpbzec/gabuauraedit';
 
 const $ = (id) => document.getElementById(id);
 const title = $('title');
@@ -385,6 +385,13 @@ function renderSlots() {
   const cta = $('cta'), chosen = $('chosen');
   const valid = slotAt && box.querySelector('.slot.on');
   cta.classList.toggle('off', !valid); cta.setAttribute('aria-disabled', valid ? 'false' : 'true');
+  // Open Cal.com on the chosen day and time.
+  if (valid) {
+    const u = new URL(BOOKING_URL);
+    u.searchParams.set('month', picked.slice(0, 7)); u.searchParams.set('date', picked);
+    u.searchParams.set('slot', new Date(slotAt).toISOString());
+    cta.href = u.toString();
+  } else cta.href = BOOKING_URL;
   chosen.textContent = valid ? fmt(slotAt, visitorTz, { weekday: 'long', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' your time' + (same ? '' : ' · ' + fmt(slotAt, HOME_TZ, { hour: 'numeric', minute: '2-digit' }) + ' Pacific') : 'Choose a time';
 }
 
