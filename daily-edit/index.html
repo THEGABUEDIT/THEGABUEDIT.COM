@@ -31,9 +31,11 @@ input[type=email]:focus{outline:none;border-bottom-color:var(--teal);box-shadow:
 .sign{display:flex;flex-direction:column;gap:10px;padding-top:32px;border-top:1px solid var(--rule)}
 .sign b{font-size:12px;font-weight:600;letter-spacing:.42em;text-transform:uppercase;color:var(--teal);text-shadow:0 0 8px rgba(69,255,192,.9),0 0 22px rgba(69,255,192,.55),0 0 44px rgba(69,255,192,.3)}
 .sign i{font-family:var(--display);font-style:italic;font-weight:300;font-size:20px;color:var(--muted)}
-.sign code{font-family:var(--mono);font-size:18px;letter-spacing:.14em;color:rgba(30,235,140,.32)}
-.sign code::after{content:'_';margin-left:4px;animation:blink 1s steps(1) infinite;opacity:.6}
-@keyframes blink{50%{opacity:0}}
+.sign code{font-family:var(--mono);font-size:18px;letter-spacing:.14em;display:flex;flex-wrap:wrap}
+.sign code .c{display:inline-block;white-space:pre;opacity:0;animation:rainc 4.2s linear infinite;animation-delay:var(--d)}
+.sign code .c.k{animation-name:rainw}
+@keyframes rainc{0%{opacity:0;transform:translateY(-10px);color:#F4FFFB;text-shadow:0 0 8px rgba(255,255,255,.7)}12%{opacity:.85;color:#F4FFFB;text-shadow:0 0 8px rgba(255,255,255,.6)}30%{opacity:.55;color:#1EEB8C;text-shadow:0 0 6px rgba(30,235,140,.5)}70%{opacity:.25;color:#1EEB8C;text-shadow:none}100%{opacity:0;transform:translateY(10px);color:#1EEB8C}}
+@keyframes rainw{0%{opacity:0;transform:translateY(-10px)}15%{opacity:.9;color:#FFFFFF;text-shadow:0 0 10px rgba(255,255,255,.8)}60%{opacity:.45;color:#FFFFFF;text-shadow:0 0 4px rgba(255,255,255,.4)}100%{opacity:0;transform:translateY(10px);color:#FFFFFF}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .rise{opacity:0;transform:translateY(18px);filter:blur(10px);animation:rise 1.1s var(--settle) forwards}
 @keyframes rise{to{opacity:1;transform:none;filter:none}}
@@ -60,7 +62,7 @@ main#m{padding-top:84px}
 .to-daily.back svg{transform:scaleX(-1)}
 .to-daily svg{width:100px;height:34px;overflow:visible}
 .to-daily .drift{animation:drift 1.8s cubic-bezier(.45,0,.55,1) infinite}
-.to-daily .sign{animation:hum 5s linear infinite}
+.to-daily .neon{animation:hum 5s linear infinite}
 .to-daily .wash{fill:rgba(69,255,192,.16);filter:blur(10px)}
 .to-daily .halo{fill:none;stroke:#45FFC0;stroke-width:9;stroke-linecap:round;stroke-linejoin:round;opacity:.45;filter:blur(4px)}
 .to-daily .tube{fill:none;stroke:#45FFC0;stroke-width:3.6;stroke-linecap:round;stroke-linejoin:round}
@@ -76,7 +78,7 @@ main#m{padding-top:84px}
 </style></head>
 <body><canvas id="nerves" aria-hidden="true"></canvas>
 <main id="m">
-  <a class="to-daily back" href="/" aria-label="Back to The GABU Edit"><svg viewBox="0 0 112 34" aria-hidden="true"><defs><linearGradient id="beamB" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="112" y2="0"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/><stop offset=".38" stop-color="#FFFFFF" stop-opacity="0"/><stop offset=".47" stop-color="#FFFFFF" stop-opacity=".95"/><stop offset=".5" stop-color="#FFFFFF" stop-opacity="1"/><stop offset=".53" stop-color="#FFFFFF" stop-opacity="0"/><animateTransform attributeName="gradientTransform" type="translate" values="-60 0;62 0" dur="1.8s" repeatCount="indefinite"/></linearGradient></defs><g class="drift"><g class="sign"><ellipse class="wash" cx="56" cy="17" rx="56" ry="16"/><path class="halo" d="M34 17 C 26 10, 16 4, 7 4 C 4 4, 3 6, 5 8 L 15 17 L 5 26 C 3 28, 4 30, 7 30 C 16 30, 26 24, 34 17 Z"/><path class="halo" d="M34 17 L96 17"/><path class="halo" d="M96 17 L 92 11.5 C 91 9.8, 92.5 9, 94 9.8 L 107 16 C 108.5 16.8, 108.5 17.6, 107 18.4 L 98.5 24 C 96.5 25.3, 95 24, 95.5 22 Z"/><path class="tube" d="M34 17 C 26 10, 16 4, 7 4 C 4 4, 3 6, 5 8 L 15 17 L 5 26 C 3 28, 4 30, 7 30 C 16 30, 26 24, 34 17 Z"/><path class="tube" d="M34 17 L96 17"/><path class="tube" d="M96 17 L 92 11.5 C 91 9.8, 92.5 9, 94 9.8 L 107 16 C 108.5 16.8, 108.5 17.6, 107 18.4 L 98.5 24 C 96.5 25.3, 95 24, 95.5 22 Z"/><path class="core" d="M34 17 C 26 10, 16 4, 7 4 C 4 4, 3 6, 5 8 L 15 17 L 5 26 C 3 28, 4 30, 7 30 C 16 30, 26 24, 34 17 Z"/><path class="core" d="M34 17 L96 17"/><path class="core" d="M96 17 L 92 11.5 C 91 9.8, 92.5 9, 94 9.8 L 107 16 C 108.5 16.8, 108.5 17.6, 107 18.4 L 98.5 24 C 96.5 25.3, 95 24, 95.5 22 Z"/><path class="pulse" stroke="url(#beamB)" d="M34 17 C 26 10, 16 4, 7 4 C 4 4, 3 6, 5 8 L 15 17 L 5 26 C 3 28, 4 30, 7 30 C 16 30, 26 24, 34 17 Z"/><path class="pulse" stroke="url(#beamB)" d="M34 17 L96 17"/><path class="pulse" stroke="url(#beamB)" d="M96 17 L 92 11.5 C 91 9.8, 92.5 9, 94 9.8 L 107 16 C 108.5 16.8, 108.5 17.6, 107 18.4 L 98.5 24 C 96.5 25.3, 95 24, 95.5 22 Z"/></g></g></svg></a>
+  <a class="to-daily back" href="/" aria-label="Back to The GABU Edit"><svg viewBox="0 0 112 34" aria-hidden="true"><defs><linearGradient id="beamB" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="112" y2="0"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/><stop offset=".38" stop-color="#FFFFFF" stop-opacity="0"/><stop offset=".47" stop-color="#FFFFFF" stop-opacity=".95"/><stop offset=".5" stop-color="#FFFFFF" stop-opacity="1"/><stop offset=".53" stop-color="#FFFFFF" stop-opacity="0"/><animateTransform attributeName="gradientTransform" type="translate" values="-60 0;62 0" dur="1.8s" repeatCount="indefinite"/></linearGradient></defs><g class="drift"><g class="neon"><ellipse class="wash" cx="56" cy="17" rx="56" ry="16"/><path class="halo" d="M34 17 C 26 10, 16 4, 7 4 C 4 4, 3 6, 5 8 L 15 17 L 5 26 C 3 28, 4 30, 7 30 C 16 30, 26 24, 34 17 Z"/><path class="halo" d="M34 17 L96 17"/><path class="halo" d="M96 17 L 92 11.5 C 91 9.8, 92.5 9, 94 9.8 L 107 16 C 108.5 16.8, 108.5 17.6, 107 18.4 L 98.5 24 C 96.5 25.3, 95 24, 95.5 22 Z"/><path class="tube" d="M34 17 C 26 10, 16 4, 7 4 C 4 4, 3 6, 5 8 L 15 17 L 5 26 C 3 28, 4 30, 7 30 C 16 30, 26 24, 34 17 Z"/><path class="tube" d="M34 17 L96 17"/><path class="tube" d="M96 17 L 92 11.5 C 91 9.8, 92.5 9, 94 9.8 L 107 16 C 108.5 16.8, 108.5 17.6, 107 18.4 L 98.5 24 C 96.5 25.3, 95 24, 95.5 22 Z"/><path class="core" d="M34 17 C 26 10, 16 4, 7 4 C 4 4, 3 6, 5 8 L 15 17 L 5 26 C 3 28, 4 30, 7 30 C 16 30, 26 24, 34 17 Z"/><path class="core" d="M34 17 L96 17"/><path class="core" d="M96 17 L 92 11.5 C 91 9.8, 92.5 9, 94 9.8 L 107 16 C 108.5 16.8, 108.5 17.6, 107 18.4 L 98.5 24 C 96.5 25.3, 95 24, 95.5 22 Z"/><path class="pulse" stroke="url(#beamB)" d="M34 17 C 26 10, 16 4, 7 4 C 4 4, 3 6, 5 8 L 15 17 L 5 26 C 3 28, 4 30, 7 30 C 16 30, 26 24, 34 17 Z"/><path class="pulse" stroke="url(#beamB)" d="M34 17 L96 17"/><path class="pulse" stroke="url(#beamB)" d="M96 17 L 92 11.5 C 91 9.8, 92.5 9, 94 9.8 L 107 16 C 108.5 16.8, 108.5 17.6, 107 18.4 L 98.5 24 C 96.5 25.3, 95 24, 95.5 22 Z"/></g></g></svg></a>
   <svg class="path" id="path" aria-hidden="true"><path class="trail" id="p1"/><path class="live" id="p2"/></svg>
   <div class="col">
     <div class="top neon rise" style="text-align:left">The GABU Edit</div>
@@ -216,16 +218,14 @@ document.fonts.ready.then(fitHead); fitHead(); addEventListener('resize', fitHea
 })();
 
 (() => {
-  // "Go Ahead, Be yoU." resolves out of code glyphs, then re-decodes every few seconds.
-  const el = $('gaby'), T = el.textContent, G = 'ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉﾊﾋﾌﾍﾎﾏﾐﾑﾒﾓ0123456789';
+  // "Go Ahead, Be yoU." falls like the background code: each letter drops in white, cools to green and fades, and sometimes flickers to a glyph.
+  const el = $('gaby'), T = el.textContent, G = 'ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉﾊﾋﾌﾍﾎﾏﾐﾑﾒﾓ0123456789', KEY = new Set([0, 3, 10, 14]);
+  el.textContent = '';
+  const spans = [...T].map((ch, i) => { const s = document.createElement('span'); s.className = 'c' + (KEY.has(i) ? ' k' : ''); s.textContent = ch; s.setAttribute('aria-hidden', 'true');
+    s.style.setProperty('--d', (i * 0.16 + Math.random() * 0.9).toFixed(2) + 's'); el.appendChild(s); return s; });
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  function run() {
-    let f = 0; const id = setInterval(() => {
-      el.textContent = [...T].map((ch, i) => ch === ' ' || i < f / 2 ? ch : G[Math.floor(Math.random() * G.length)]).join('');
-      if (++f > T.length * 2) { clearInterval(id); el.textContent = T; }
-    }, 45);
-  }
-  setTimeout(run, 1000); setInterval(run, 9000);
+  setInterval(() => { const i = Math.floor(Math.random() * spans.length), s = spans[i]; if (T[i] === ' ' || KEY.has(i)) return;
+    s.textContent = G[Math.floor(Math.random() * G.length)]; setTimeout(() => { s.textContent = T[i]; }, 140); }, 220);
 })();
 (() => {
   // Daily Edit signup: sends the email to /api/subscribe, which adds it to GABU's Resend list.
